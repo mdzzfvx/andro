@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Apocalypse ZX</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<style>
+:root{
+  --bg:#05070f;
+  --blue:#00b4ff;
+  --blue2:#0066ff;
+  --neon:#1fd0ff;
+  --text:#eaf6ff;
+  --glass:rgba(255,255,255,.06);
+}
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden}
+
+canvas{position:fixed;inset:0;z-index:0}
+.app{position:relative;z-index:2;width:100%;height:100%;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:0;overflow:hidden;background:#03050c;border-right:1px solid #00b4ff44;transition:.4s;padding-top:60px}
+.sidebar.open{width:220px}
+.sidebar button{width:100%;padding:14px;background:none;border:none;color:#9adfff;text-align:left;font-weight:700}
+.sidebar button:hover{background:#00b4ff22}
+
+/* MAIN */
+.main{flex:1;padding:20px;display:flex;align-items:center;justify-content:center}
+
+/* TOPBAR */
+.topbar{
+  position:absolute;top:12px;left:12px;right:12px;
+  display:none;align-items:center;justify-content:space-between;
+}
+.menu{font-size:28px;cursor:pointer;color:var(--neon)}
+.brand{font-weight:900;font-size:22px;color:var(--neon)}
+
+/* CARD */
+.card{
+  width:520px;max-width:90%;
+  background:var(--glass);
+  border-radius:18px;
+  padding:26px;
+  box-shadow:0 0 40px #00b4ff44 inset;
+}
+
+/* INPUT */
+.glow{margin-bottom:14px}
+.glow input,textarea{
+  width:100%;padding:14px;
+  background:#02040a;border:none;border-radius:12px;
+  color:white;font-size:15px
+}
+textarea{resize:none;height:120px}
+
+/* BUTTON */
+.btn{
+  width:100%;padding:14px;
+  border:none;border-radius:14px;
+  background:linear-gradient(90deg,#0066ff,#00b4ff);
+  color:white;font-weight:900;
+  cursor:pointer;
+}
+
+/* PAGE */
+.page{display:none}
+.page.active{display:block}
+
+/* FITUR */
+.games{display:flex;gap:10px;margin-bottom:14px}
+.game{
+  flex:1;text-align:center;
+  padding:12px;border-radius:12px;
+  border:1px solid #00b4ff44;
+  cursor:pointer
+}
+.game.active{background:#00b4ff}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{
+  background:#020612;border-radius:14px;
+  padding:14px;border:1px solid #00b4ff44;
+}
+
+/* LOADER */
+.loader{
+  position:fixed;inset:0;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.4);z-index:9999;
+}
+.loader div{
+  width:34px;height:34px;
+  border:4px solid #00b4ff44;
+  border-top-color:#00b4ff;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* NOTIFY */
+.notify{
+  position:fixed;bottom:20px;right:20px;
+  background:#020612;border-left:4px solid var(--blue);
+  padding:14px 18px;border-radius:10px;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+<canvas id="bg"></canvas>
+
+<!-- SOUND -->
+<audio id="sClick" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+<audio id="sOk" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+<audio id="sFail" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <button onclick="nav('home')">Fitur</button>
+    <button onclick="nav('info')">Informasi</button>
+    <button onclick="nav('contact')">Contact Developer</button>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="menu" onclick="toggle()">☰</div>
+      <div class="brand">MDZZXITERS</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="card page active" id="login">
+      <div class="glow"><input id="key" placeholder="License Key"></div>
+      <button class="btn" onclick="login()">LOGIN</button>
+    </div>
+
+    <!-- HOME / FITUR -->
+    <div class="card page" id="home">
+      <div class="games">
+        <div class="game active" onclick="setGame(this)">FREE FIRE</div>
+        <div class="game" onclick="setGame(this)">FF MAX</div>
+      </div>
+
+      <div class="grid">
+        <div class="item"><b>Delete Cache</b><button class="btn" onclick="act('Cache Cleared')">APPLY</button></div>
+        <div class="item"><b>Boost Device</b><button class="btn" onclick="act('Boost Active')">APPLY</button></div>
+        <div class="item"><b>Aim Tracking</b><button class="btn" onclick="act('Aim Applied')">APPLY</button></div>
+        <div class="item"><b>Stabilizer</b><button class="btn" onclick="act('Stabilizer Active')">APPLY</button></div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="card page" id="info">
+      <b>MDZZXITERS PANEL</b>
+      <p>Dikembangkan sejak 2023</p>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="card page" id="contact">
+      <div class="glow"><input id="waName" placeholder="Full Name"></div>
+      <div class="glow"><input id="waNumber" placeholder="+62xxxxxxxxxx"></div>
+      <div class="glow"><textarea id="waMsg" placeholder="Message"></textarea></div>
+      <button class="btn" onclick="sendWA()">SEND MESSAGE</button>
+    </div>
+  </div>
+</div>
+
+<div class="loader" id="loader"><div></div></div>
+<div class="notify" id="notify"></div>
+
+<script>
+const ADMIN="ZX-ADMIN-2025";
+const loader=document.getElementById("loader");
+const notifyBox=document.getElementById("notify");
+
+function sound(id){const s=document.getElementById(id);s.currentTime=0;s.play()}
+function notify(t){notifyBox.innerText=t;notifyBox.style.display="block";setTimeout(()=>notifyBox.style.display="none",1500)}
+function toggle(){sound('sClick');sidebar.classList.toggle("open")}
+function nav(p){sound('sClick');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(p).classList.add('active');sidebar.classList.remove("open")}
+function login(){
+  sound('sClick');
+  if(!key.value){sound('sFail');return notify("Key kosong")}
+  let a=prompt("Admin Code");
+  if(a!==ADMIN){sound('sFail');return notify("License Invalid")}
+  document.getElementById("login").classList.remove("active");
+  document.getElementById("home").classList.add("active");
+  document.querySelector(".topbar").style.display="flex";
+  sound('sOk');notify("Login Success");
+}
+function act(t){
+  sound('sClick');
+  loader.style.display="flex";
+  setTimeout(()=>{loader.style.display="none";sound('sOk');notify(t)},900);
+}
+function setGame(e){
+  document.querySelectorAll(".game").forEach(x=>x.classList.remove("active"));
+  e.classList.add("active");
+}
+function sendWA(){
+  sound('sClick');
+  if(!waName.value||!waNumber.value||!waMsg.value){sound('sFail');return notify("Data belum lengkap")}
+  loader.style.display="flex";
+  setTimeout(()=>{
+    loader.style.display="none";sound('sOk');
+    // GANTI NOMOR KAMU DISINI
+    let adminWA="6281234567890";
+    let txt=`Nama: ${waName.value}%0A${waMsg.value}`;
+    window.open(`https://wa.me/${adminWA}?text=${txt}`);
+  },800);
+}
+
+/* PARTICLE */
+const c=bg,x=c.getContext("2d");let w,h,p=[];
+onresize=()=>{w=c.width=innerWidth;h=c.height=innerHeight};onresize();
+for(let i=0;i<60;i++)p.push({x:Math.random()*w,y:Math.random()*h,vx:Math.random()-.5,vy:Math.random()-.5});
+(function a(){
+  x.clearRect(0,0,w,h);
+  p.forEach(o=>{
+    p.forEach(b=>{
+      let d=Math.hypot(o.x-b.x,o.y-b.y);
+      if(d<120){x.strokeStyle=`rgba(0,180,255,${1-d/120})`;x.beginPath();x.moveTo(o.x,o.y);x.lineTo(b.x,b.y);x.stroke()}
+    });
+    x.fillStyle="#00b4ff";x.fillRect(o.x,o.y,2,2);
+    o.x+=o.vx;o.y+=o.vy;
+    if(o.x<0||o.x>w)o.vx*=-1;
+    if(o.y<0||o.y>h)o.vy*=-1;
+  });
+  requestAnimationFrame(a);
+})();
+</script>
+</body>
+</html>
